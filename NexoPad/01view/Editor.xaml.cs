@@ -50,6 +50,15 @@ namespace NexoPad._01view
             else lbxPropiedades.Visibility = Visibility.Visible;
         }
 
+        private void Salir_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBoxResult resultado = PedirConfirmacion("¿Seguro que quieres salir? Los datos sin guardar se borrarán.");
+            if (resultado == MessageBoxResult.Yes)
+            {
+                Environment.Exit(exitCode: 0);
+            }
+        }
+
         #endregion
 
 

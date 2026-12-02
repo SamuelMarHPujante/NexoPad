@@ -61,7 +61,7 @@
                 <MenuItem Header="_Guardar"/>
                 <MenuItem Header="_Guardar todo"/>
                 <Separator/>
-                <MenuItem Header="_Salir"/>
+                <MenuItem Header="_Salir" Click="Salir_Click"/>
             </MenuItem>
 
             <MenuItem Header="_Edición">
