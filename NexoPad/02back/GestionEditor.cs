@@ -28,6 +28,8 @@ namespace NexoPad._02back
 
         private int GuardarNota(NotaItem notaPorGuardar)
         {
+            // guardar cambios en el fichero
+            // llamar NotaItem.MarcarComoGuardada()
             return -1;
         }
 

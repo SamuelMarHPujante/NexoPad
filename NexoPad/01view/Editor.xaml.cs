@@ -99,6 +99,8 @@ namespace NexoPad._01view
             NotaItem? notaSeleccionada = GetNotaSeleccionada();
             if (notaSeleccionada != null)
             {
+                notaSeleccionada.ContenidoOriginal = tbxEditorTexto.Text;
+                ActualizarCamposYPropiedades();
                 // mostrar en nombre algo que indique que la nota está por guardar
             }
         }
@@ -211,7 +213,7 @@ namespace NexoPad._01view
             }
 
             tbxCarpetaPadre.Text = notaSeleccionada.CarpetaPadre;
-            tbxEditorTexto.Text = notaSeleccionada.Contenido;
+            tbxEditorTexto.Text = notaSeleccionada.ContenidoOriginal;
         }
     }
 }
