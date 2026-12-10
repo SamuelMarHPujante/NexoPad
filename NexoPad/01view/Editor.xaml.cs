@@ -21,7 +21,24 @@ namespace NexoPad._01view
     /// </summary>
     public partial class Editor : Window
     {
-        private GestionEditor gestor;
+        private static readonly Brush BrushGuardada = Brushes.Transparent;
+        private static readonly Brush BrushSinGuardar = new SolidColorBrush(Color.FromArgb(60, 255, 193, 7));           // Ámbar suave
+        private static readonly Brush BrushNuevaSinGuardar = new SolidColorBrush(Color.FromArgb(60, 255, 152, 0));      // Naranja suave
+        private static readonly Brush BrushModificadaExterna = new SolidColorBrush(Color.FromArgb(60, 33, 150, 243));   // Azul suave
+        private static readonly Brush BrushError = new SolidColorBrush(Color.FromArgb(70, 244, 67, 54));                // Rojo suave
+
+        private readonly Dictionary<string, TextBlock> _camposPropiedades = new();
+        private static string? FormatearEstado(EstadoNota? estado) => estado switch
+        {
+            EstadoNota.Guardada                     =>      "Guardada",
+            EstadoNota.SinGuardar                   =>      "Sin guardar",
+            EstadoNota.NuevaSinGuardar              =>      "Nueva sin guardar",
+            EstadoNota.ExternamenteModificada       =>      "Modificada fuera",
+            EstadoNota.Error                        =>      "Error",
+            _                                       =>      null
+        };
+        private GestionEditor gestor = new();
+        private bool _cargandoNota;
 
         public Editor()
         {
@@ -35,28 +52,276 @@ namespace NexoPad._01view
             EscanearCarpeta(escanearHijas);
         }
 
+
+        #region MÉTODOS VARIOS
+
         private void init()
         {
             InitializeComponent();
             gestor = new GestionEditor();
+            InicializarCamposPropiedades();
         }
+
+        private bool PedirConfirmacion(string consulta)
+        {
+            return MessageBox.Show(
+                consulta,
+                "Confirmar acción",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No
+            ) is MessageBoxResult.Yes;
+        }
+
+        private void EscanearCarpeta(bool escanearHijas)
+        {
+            int codigoProceso = gestor.SeleccionarYEscanearCarpeta(escanearHijas);
+            if (codigoProceso == -1) MessageBox.Show("Ha habido un error o no hay archivos de texto en esta carpeta", "Error de escaneado");
+            ListarFicheros();
+        }
+
+        private void RevisarNotasYEscanearCarpeta(bool escanearHijas)
+        {
+            GestionarNotasSinGuardar();
+            EscanearCarpeta(escanearHijas);
+        }
+
+        private void ProcesarGuardado(NotaItem notaSeleccionada)
+        {
+            int codigoProceso = gestor.GuardarNota(notaSeleccionada);
+            if (codigoProceso == -1)
+                MessageBox.Show($"Hubo un error al guardar {notaSeleccionada.Nombre}", "Error de guardado");
+        }
+
+        #endregion
+
+
+        #region CAMPOS Y PROPIEDADES
+
+        private void InicializarCamposPropiedades()
+        {
+            var definicionCampos = new[]
+            {
+                (Clave: "Tipo", Titulo: "Tipo: ", SeparadorDespues: false),
+                (Clave: "Categoria", Titulo: "Categoría: ", SeparadorDespues: false),
+                (Clave: "Tamanyo", Titulo: "Tamaño: ", SeparadorDespues: true),
+                (Clave: "Creado", Titulo: "Creado: ", SeparadorDespues: false),
+                (Clave: "Modificado", Titulo: "Modificado: ", SeparadorDespues: false),
+                (Clave: "UltimoAcceso", Titulo: "Último acceso: ", SeparadorDespues: true),
+                (Clave: "Estado", Titulo: "Estado: ", SeparadorDespues: false)
+            };
+
+            foreach (var campo in definicionCampos)
+            {
+                var textBlock = new TextBlock
+                {
+                    Text = campo.Titulo,
+                    Tag = campo.Titulo
+                };
+
+                _camposPropiedades[campo.Clave] = textBlock;
+                lbxPropiedades.Items.Add(new ListBoxItem { Content = textBlock });
+
+                if (campo.SeparadorDespues)
+                    lbxPropiedades.Items.Add(new Separator());
+            }
+        }
+
+        private void ActualizarCamposYPropiedades()
+        {
+            NotaItem? notaSeleccionada = GetNotaSeleccionada();
+            string? estadoNota = FormatearEstado(notaSeleccionada?.Estado);
+
+            var valores = new Dictionary<string, string?>
+            {
+                ["Tipo"] = notaSeleccionada?.Tipo,
+                ["Categoria"] = notaSeleccionada?.Categoria,
+                ["Tamanyo"] = notaSeleccionada?.Tamanyo,
+                ["Creado"] = notaSeleccionada?.Creado,
+                ["Modificado"] = notaSeleccionada?.Modificado,
+                ["UltimoAcceso"] = notaSeleccionada?.UltimoAcceso,
+                ["Estado"] = estadoNota
+            };
+
+            foreach (var (clave, textBlock) in _camposPropiedades)
+            {
+                valores.TryGetValue(clave, out string? dato);
+                EscribirCampo(textBlock, dato);
+            }
+
+            _cargandoNota = true;
+            try
+            {
+                if (notaSeleccionada is null)
+                {
+                    tbxCarpetaPadre.Text = string.Empty;
+                    tbxEditorTexto.Text = string.Empty;
+                    return;
+                }
+
+                tbxCarpetaPadre.Text = notaSeleccionada.CarpetaPadre;
+                tbxEditorTexto.Text = notaSeleccionada.ContenidoEditado;
+            }
+            finally
+            {
+                _cargandoNota = false;
+            }
+        }
+
+        private void EscribirCampo(TextBlock? txtCampo, string? dato)
+        {
+            string? titulo = txtCampo.Tag as string ?? string.Empty;
+            txtCampo.Text = string.IsNullOrWhiteSpace(dato)
+                ? titulo + "<sin datos>"
+                : titulo + dato;
+
+        }
+
+        private void RefrescarEstadoEnPropiedades(NotaItem? nota)
+        {
+            if (!_camposPropiedades.TryGetValue("Estado", out TextBlock? txtEstado))
+                return;
+
+            string? dato = FormatearEstado(nota?.Estado);
+            EscribirCampo(txtEstado, dato);
+        }
+
+        private void GestionarNotasSinGuardar()
+        {
+            List<NotaItem> sinGuardar = gestor.Notas
+                .FindAll(n => n.Estado is not EstadoNota.Guardada)
+                .ToList();
+
+            if (sinGuardar.Count == 0) 
+                return;
+
+            if (PedirConfirmacion($"Tienes {sinGuardar.Count} notas sin guardar. ¿Seguro que deseas proceder sin guardar?"))
+                return;
+
+            foreach (NotaItem item in sinGuardar)
+            {
+                //TODO: guardar cambios
+            }
+        }
+
+        #endregion
+
+
+        #region LISTA Y SELECCIÓN
+
+        private void ListarFicheros()
+        {
+            lbxListaNotas.Items.Clear();
+
+            var notas = gestor.Notas;
+            int cantidad = notas.Count();
+
+            if (cantidad > 0) {
+                notas.Sort((n1, n2) => n1.Nombre.CompareTo(n2.Nombre));    
+                foreach (var nota in notas)
+                {
+                    string nombreNota = string.IsNullOrEmpty(nota.Nombre)
+                        ? "<sin título>"
+                        : nota.Nombre;
+                    var item = new ListBoxItem
+                    {
+                        Content = nombreNota,
+                        Tag = nota
+                    };
+
+                    RefrescarEstiloItem(item);
+                    lbxListaNotas.Items.Add(item);
+                }
+            }
+            txtCantidadNotas.Text = $"{cantidad} notas";
+            ActualizarCamposYPropiedades();
+        }
+
+        private void RefrescarEstiloItem(ListBoxItem item)
+        {
+            if (item.Tag is not NotaItem nota)
+                return;
+
+            item.Background = nota.Estado switch
+            {
+                EstadoNota.Guardada                 =>      BrushGuardada,
+                EstadoNota.SinGuardar               =>      BrushSinGuardar,
+                EstadoNota.NuevaSinGuardar          =>      BrushNuevaSinGuardar,
+                EstadoNota.ExternamenteModificada   =>      BrushModificadaExterna,
+                EstadoNota.Error                    =>      BrushError,
+                _                                   =>      BrushGuardada
+            };
+        }
+
+        /// <summary>
+        /// Para uso de eventos automáticos por el sistema, el método padre ejecuta o no según el resultado
+        /// </summary>
+        /// <returns></returns>
+        private NotaItem? GetNotaSeleccionada()
+        {
+            return lbxListaNotas.SelectedItem is ListBoxItem { Tag: NotaItem nota }
+                ? nota
+                : null;
+        }
+
+        /// <summary>
+        /// Para uso en eventos iniciados activamente por el usuario, si hay nota en la selección, devuelve true
+        /// </summary>
+        /// <param name="nota"></param>
+        /// <returns></returns>
+        private bool TryConGetNotaSeleccionada(out NotaItem? nota)
+        {
+            nota = GetNotaSeleccionada();
+            if (nota is null)
+            {
+                MessageBox.Show("Por favor, selecciona una nota primero.", "Atención");
+                return false;
+            }
+            return true;
+        }
+
+        #endregion
 
 
         #region EVENTOS MENU
 
+        private void Guardar_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryConGetNotaSeleccionada(out NotaItem? notaSeleccionada))
+                return;
+
+            ProcesarGuardado(notaSeleccionada);
+        }
+
+        private void Deshacer_Click(object sender, RoutedEventArgs e)
+        {
+            if (tbxEditorTexto.CanUndo) 
+            { 
+                tbxEditorTexto.Undo();
+            }
+        }
+
+        private void Rehacer_Click(object sender, RoutedEventArgs e)
+        {
+            if (tbxEditorTexto.CanRedo) 
+            { 
+                tbxEditorTexto.Redo();
+            }
+        }
+
         private void TogglePropiedades_Click(object sender, RoutedEventArgs e) 
         {
-            if (lbxPropiedades.IsVisible) lbxPropiedades.Visibility = Visibility.Collapsed;
-            else lbxPropiedades.Visibility = Visibility.Visible;
+            panelPropiedades.Visibility = panelPropiedades.IsVisible
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
         }
 
         private void Salir_Click(object sender, RoutedEventArgs e)
         {
-            MessageBoxResult resultado = PedirConfirmacion("¿Seguro que quieres salir? Los datos sin guardar se borrarán.");
-            if (resultado == MessageBoxResult.Yes)
-            {
-                Environment.Exit(exitCode: 0);
-            }
+            if (!PedirConfirmacion("¿Seguro que quieres salir? Los datos sin guardar se borrarán."))
+                return;
+
+            Environment.Exit(exitCode: 0);
         }
 
         #endregion
@@ -78,9 +343,9 @@ namespace NexoPad._01view
             else MessageBox.Show("La ruta es inválida o está vacía", "Error");
         }
 
-        private void EscanearCarpetaUnica_Click(object sender, RoutedEventArgs e) => EscanearCarpeta(escanearHijas: false);
+        private void EscanearCarpetaUnica_Click(object sender, RoutedEventArgs e) => RevisarNotasYEscanearCarpeta(escanearHijas: false);
 
-        private void EscanearCarpetaConHijas_Click(object sender, RoutedEventArgs e) => EscanearCarpeta(escanearHijas: true);
+        private void EscanearCarpetaConHijas_Click(object sender, RoutedEventArgs e) => RevisarNotasYEscanearCarpeta(escanearHijas: true);
 
         private void ListaNotas_SelectionChanged(object sender, SelectionChangedEventArgs e) => ActualizarCamposYPropiedades();
 
@@ -94,126 +359,37 @@ namespace NexoPad._01view
 
         private void TextoEditorCambiado_TextChanged(object sender, TextChangedEventArgs e)
         {
-            // if (cbxRefrescar.IsChecked == true) ActualizarCamposYPropiedades();
+            if (_cargandoNota)
+                return;
 
-            NotaItem? notaSeleccionada = GetNotaSeleccionada();
-            if (notaSeleccionada != null)
-            {
-                notaSeleccionada.ContenidoOriginal = tbxEditorTexto.Text;
-                ActualizarCamposYPropiedades();
-                // mostrar en nombre algo que indique que la nota está por guardar
-            }
+            if (lbxListaNotas.SelectedItem is not ListBoxItem { Tag: NotaItem notaSeleccionada } itemSeleccionado)
+                return;
+
+            notaSeleccionada.ContenidoEditado = tbxEditorTexto.Text;
+            RefrescarEstiloItem(itemSeleccionado);
+            RefrescarEstadoEnPropiedades(notaSeleccionada);
         }
 
         private void CambiarRuta_Click(object sender, RoutedEventArgs e)
         {
-            MessageBoxResult resultado = PedirConfirmacion("¿Estás seguro de que deseas cambiar la ruta de este archivo?");
-            if (resultado == MessageBoxResult.Yes)
+            if (!TryConGetNotaSeleccionada(out NotaItem? notaSeleccionada))
+                return;
+ 
+            if (!PedirConfirmacion("¿Estás seguro de que deseas cambiar la ruta de este archivo?"))
+                return;
+            
+            string carpetaDestino = tbxCarpetaPadre.Text.Trim();
+            int codigoProceso = gestor.CambiarRuta(notaSeleccionada, carpetaDestino);
+
+            if (codigoProceso == -1)
+                MessageBox.Show("La ruta no es válida o faltan permisos", "Error de traslado");
+            else
             {
-                if (lbxListaNotas.SelectedItem is not ListBoxItem item || item.Tag is not NotaItem nota)
-                {
-                    MessageBox.Show("Por favor, selecciona una nota primero.", "Atención");
-                    return;
-                }
-
-                string carpetaDestino = tbxCarpetaPadre.Text.Trim();
-                int codigoProceso = gestor.CambiarRuta(nota, carpetaDestino);
-
-                if (codigoProceso == -1) 
-                    MessageBox.Show("La ruta no es válida o faltan permisos", "Error de traslado");
-                else 
-                {
-                    tbxCarpetaPadre.Text = nota.CarpetaPadre; 
-                    MessageBox.Show("Archivo movido con éxito", "Traslado exitoso"); 
-                }
+                tbxCarpetaPadre.Text = notaSeleccionada.CarpetaPadre;
+                MessageBox.Show("Archivo movido con éxito", "Traslado exitoso");
             }
         }
-
 
         #endregion
-
-
-        private MessageBoxResult PedirConfirmacion(string consulta)
-        {
-            return MessageBox.Show(
-                consulta,
-                "Confirmar acción",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning,
-                MessageBoxResult.No
-            );
-        }
-
-        private NotaItem? GetNotaSeleccionada()
-        {
-            return lbxListaNotas.SelectedItem is ListBoxItem { Tag: NotaItem nota }
-                ? nota
-                : null;
-        }
-
-        private void EscanearCarpeta(bool escanearHijas)
-        {
-            int codigoProceso = gestor.SeleccionarYEscanearCarpeta(escanearHijas);
-            if (codigoProceso == -1) MessageBox.Show("Ha habido un error o no hay archivos de texto en esta carpeta", "Error de escaneado");
-            ListarFicheros();
-        }
-
-        private void ListarFicheros()
-        {
-            var notas = gestor.Notas;
-            int cantidad = notas.Count();
-
-            if (cantidad > 0) {
-                lbxListaNotas.Items.Clear();
-                notas.Sort((n1, n2) => n1.Nombre.CompareTo(n2.Nombre));
-                
-                foreach (var nota in notas)
-                {
-                    string nombreNota = string.IsNullOrEmpty(nota.Nombre)
-                        ? "<sin título>"
-                        : nota.Nombre;
-                    var item = new ListBoxItem
-                    {
-                        Content = nombreNota,
-                        Tag = nota
-                    };
-                    lbxListaNotas.Items.Add(item);
-                }
-            }
-            txtCantidadNotas.Text = $"{cantidad} notas";
-            ActualizarCamposYPropiedades();
-        }
-
-        private void ActualizarCamposYPropiedades()
-        {
-            NotaItem? notaSeleccionada = GetNotaSeleccionada();
-            var campos = new Dictionary<TextBlock, (string Titulo, Func<string?> GetDato)>()
-            {
-                [txtTipo] = ("Tipo: ", () => notaSeleccionada?.Tipo),
-                [txtCategoria] = ("Categoría: ", () => notaSeleccionada?.Categoria),
-                [txtTamanyo] = ("Tamaño: ", () => notaSeleccionada?.Tamanyo),
-                [txtCreado] = ("Creado: ", () => notaSeleccionada?.Creado),
-                [txtModificado] = ("Modificado: ", () => notaSeleccionada?.Modificado),
-                [txtUltimoAcceso] = ("Último acceso: ", () => notaSeleccionada?.UltimoAcceso)
-            };
-
-            foreach (var (textBlock, (titulo, getDato)) in campos)
-            {
-                string? dato = getDato();
-                textBlock.Text = string.IsNullOrWhiteSpace(dato) 
-                    ? titulo + "<sin datos>"
-                    : titulo + dato;
-            }
-
-            if (notaSeleccionada is null)
-            {
-                tbxCarpetaPadre.Text = string.Empty;
-                tbxEditorTexto.Text = string.Empty;
-                return;
-            }
-
-            tbxCarpetaPadre.Text = notaSeleccionada.CarpetaPadre;
-            tbxEditorTexto.Text = notaSeleccionada.ContenidoOriginal;
-        }
     }
 }

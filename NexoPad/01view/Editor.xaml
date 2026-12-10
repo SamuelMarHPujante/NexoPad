@@ -8,42 +8,50 @@
         Title="Editor" Height="600" Width="1200"
         WindowStartupLocation="CenterScreen" Icon="/NexoPad_single.jpg">
     <DockPanel>
-        <ListBox x:Name="lbxPropiedades" DockPanel.Dock="Right" Width="200">
-            <ListBoxItem>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Trasladar" Padding="5" Click="CambiarRuta_Click"/>
-                    <Button Content="Refrescar" Padding="5"/>
-                    <CheckBox x:Name="cbxRefrescar" Content="Auto" IsChecked="True" VerticalAlignment="Center" Margin="10,0,10,0"/>
+        <DockPanel x:Name="panelPropiedades" DockPanel.Dock="Right" Width="200">
+            <Border DockPanel.Dock="Bottom" BorderBrush="#D0D0D0" BorderThickness="0,1,0,0" Padding="8,6">
+                <StackPanel>
+                    <TextBlock Text="Leyenda de estados" FontWeight="SemiBold" Margin="0,0,0,6"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#999999" BorderThickness="1" Background="Transparent" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Guardada" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#C49000" BorderThickness="1" Background="#3CFFC107" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Sin guardar" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#C66900" BorderThickness="1" Background="#3CFF9800" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Nueva sin guardar" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#1565C0" BorderThickness="1" Background="#3C2196F3" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Modificada fuera" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#B71C1C" BorderThickness="1" Background="#46F44336" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Error" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </StackPanel>
-            </ListBoxItem>
-            <Separator/>
+            </Border>
 
-            <ListBoxItem>
-                <TextBlock x:Name="txtTipo" Text="X"/>
-            </ListBoxItem>
-
-            <ListBoxItem>
-                <TextBlock x:Name="txtCategoria" Text="X"/>
-            </ListBoxItem>
-
-            <ListBoxItem>
-                <TextBlock x:Name="txtTamanyo" Text="X"/>
-            </ListBoxItem>
-            <Separator/>
-
-            <ListBoxItem>
-                <TextBlock x:Name="txtCreado" Text="X"/>
-            </ListBoxItem>
-
-            <ListBoxItem>
-                <TextBlock x:Name="txtModificado" Text="X"/>
-            </ListBoxItem>
-
-            <ListBoxItem>
-                <TextBlock x:Name="txtUltimoAcceso" Text="X"/>
-            </ListBoxItem>
-        </ListBox>
-
+            <ListBox x:Name="lbxPropiedades">
+                <ListBoxItem>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Trasladar" Padding="5" Click="CambiarRuta_Click"/>
+                        <Button Content="Refrescar" Padding="5" Click="RefrescarPropiedades_Click"/>
+                        <CheckBox x:Name="cbxRefrescar" Content="Auto" IsChecked="True" VerticalAlignment="Center" Margin="10,0,10,0"/>
+                    </StackPanel>
+                </ListBoxItem>
+                <Separator/>
+            </ListBox>
+        </DockPanel>
+        
         <Menu DockPanel.Dock="Top">
             <Menu.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -65,8 +73,8 @@
             </MenuItem>
 
             <MenuItem Header="_Edición">
-                <MenuItem Header="_Deshacer"/>
-                <MenuItem Header="_Rehacer"/>
+                <MenuItem Header="_Deshacer" Click="Deshacer_Click"/>
+                <MenuItem Header="_Rehacer" Click="Rehacer_Click"/>
                 <Separator/>
                 <MenuItem Header="_Cortar"/>
                 <MenuItem Header="_Copiar"/>

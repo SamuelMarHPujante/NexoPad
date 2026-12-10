@@ -9,6 +9,11 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace NexoPad._02back
 {
+    /// <summary>
+    /// Lógica de gestión de archivos, métodos ejecutan y devuelven códigos de proceso al front:
+    /// 0: operación exitosa
+    /// -1: operación fallida
+    /// </summary>
     class GestionEditor
     {
         public List<NotaItem> Notas { get; set; } = new();
@@ -26,20 +31,40 @@ namespace NexoPad._02back
             return -1;
         }
 
-        private int GuardarNota(NotaItem notaPorGuardar)
+        public int GuardarNota(NotaItem notaPorGuardar)
         {
-            // guardar cambios en el fichero
-            // llamar NotaItem.MarcarComoGuardada()
-            return -1;
+            try
+            {
+                if (string.IsNullOrWhiteSpace(notaPorGuardar.RutaCompleta))
+                    return -1;
+
+                File.WriteAllText(notaPorGuardar.RutaCompleta, notaPorGuardar.ContenidoEditado, Encoding.UTF8);
+                notaPorGuardar.MarcarComoGuardada();
+                return 0;
+            }
+            catch (Exception error)
+            {
+                Debug.WriteLine("Error al guardar nota: " + error.Message, "Error");
+                notaPorGuardar.Estado = EstadoNota.Error;
+                return -1;
+            }
         }
 
         private int BorrarNota(NotaItem notaPorBorrar)
         {
+
             return -1;
         }
 
         #endregion
 
+        public void EstablecerEstadoPuntual(NotaItem nota, EstadoNota? estado)
+        {
+            if (estado is EstadoNota.Error or EstadoNota.ExternamenteModificada)
+                nota.Estado = estado.Value;
+            else
+                nota.Estado = EstadoNota.Guardada;
+        }
 
         public int SeleccionarYEscanearCarpeta(bool escanearHijas)
         {
