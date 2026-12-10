@@ -45,16 +45,30 @@ namespace NexoPad._02back
             }
             catch (Exception error)
             {
-                Debug.WriteLine("Error al guardar nota: " + error.Message, "Error");
+                Debug.WriteLine("Error al guardar nota " + notaPorGuardar.NombreCompleto + ": " + error.Message, "Error");
                 notaPorGuardar.Estado = EstadoNota.Error;
                 return -1;
             }
         }
 
-        private int BorrarNota(NotaItem notaPorBorrar)
+        public int BorrarNota(NotaItem notaPorBorrar)
         {
+            try
+            {
+                string? rutaNota = notaPorBorrar.RutaCompleta;
+                if (string.IsNullOrWhiteSpace(rutaNota))
+                    return -1;
 
-            return -1;
+                File.Delete(rutaNota);
+                notaPorBorrar.MarcarComoGuardada();
+                return 0;
+            }
+            catch (Exception error)
+            {
+                Debug.WriteLine("Error al borrar nota " + notaPorBorrar.NombreCompleto + ": " + error.Message, "Error");
+                notaPorBorrar.Estado = EstadoNota.Error;
+                return -1;
+            }
         }
 
         #endregion

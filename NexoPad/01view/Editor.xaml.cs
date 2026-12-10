@@ -21,22 +21,15 @@ namespace NexoPad._01view
     /// </summary>
     public partial class Editor : Window
     {
-        private static readonly Brush BrushGuardada = Brushes.Transparent;
-        private static readonly Brush BrushSinGuardar = new SolidColorBrush(Color.FromArgb(60, 255, 193, 7));           // Ámbar suave
-        private static readonly Brush BrushNuevaSinGuardar = new SolidColorBrush(Color.FromArgb(60, 255, 152, 0));      // Naranja suave
-        private static readonly Brush BrushModificadaExterna = new SolidColorBrush(Color.FromArgb(60, 33, 150, 243));   // Azul suave
-        private static readonly Brush BrushError = new SolidColorBrush(Color.FromArgb(70, 244, 67, 54));                // Rojo suave
-
-        private readonly Dictionary<string, TextBlock> _camposPropiedades = new();
-        private static string? FormatearEstado(EstadoNota? estado) => estado switch
+        private readonly Dictionary<EstadoNota, (string Titulo, Brush Fondo)> _configuracionEstados = new()
         {
-            EstadoNota.Guardada                     =>      "Guardada",
-            EstadoNota.SinGuardar                   =>      "Sin guardar",
-            EstadoNota.NuevaSinGuardar              =>      "Nueva sin guardar",
-            EstadoNota.ExternamenteModificada       =>      "Modificada fuera",
-            EstadoNota.Error                        =>      "Error",
-            _                                       =>      null
+            [EstadoNota.Guardada]               = ("Guardada",          Brushes.Transparent),
+            [EstadoNota.SinGuardar]             = ("Sin guardar",       new SolidColorBrush(Color.FromArgb(110, 255, 193, 7))),
+            [EstadoNota.NuevaSinGuardar]        = ("Nueva sin guardar", new SolidColorBrush(Color.FromArgb(110, 255, 152, 0))),
+            [EstadoNota.ExternamenteModificada] = ("Modificada fuera",  new SolidColorBrush(Color.FromArgb(110, 33, 150, 243))),
+            [EstadoNota.Error]                  = ("Error",             new SolidColorBrush(Color.FromArgb(120, 244, 67, 54)))
         };
+        private readonly Dictionary<string, TextBlock> _camposPropiedades = new();
         private GestionEditor gestor = new();
         private bool _cargandoNota;
 
@@ -52,16 +45,101 @@ namespace NexoPad._01view
             EscanearCarpeta(escanearHijas);
         }
 
-
-        #region MÉTODOS VARIOS
-
         private void init()
         {
             InitializeComponent();
             gestor = new GestionEditor();
+
             InicializarCamposPropiedades();
+            InicializarLeyendaEstados();
         }
 
+
+        #region INICIALIZACIÓN DE ELEMENTOS XAML
+
+        private void InicializarCamposPropiedades()
+        {
+            var definicionCampos = new[]
+            {
+                (Clave: "Estado",       Titulo: "Estado: ",        SeparadorDespues: true),
+                (Clave: "Tipo",         Titulo: "Tipo: ",          SeparadorDespues: false),
+                (Clave: "Categoria",    Titulo: "Categoría: ",     SeparadorDespues: false),
+                (Clave: "Tamanyo",      Titulo: "Tamaño: ",        SeparadorDespues: true),
+                (Clave: "Creado",       Titulo: "Creado: ",        SeparadorDespues: false),
+                (Clave: "Modificado",   Titulo: "Modificado: ",    SeparadorDespues: false),
+                (Clave: "UltimoAcceso", Titulo: "Último acceso: ", SeparadorDespues: false)
+            };
+
+            foreach (var campo in definicionCampos)
+            {
+                var textBlock = new TextBlock
+                {
+                    Text = campo.Titulo,
+                    Tag = campo.Titulo
+                };
+
+                _camposPropiedades[campo.Clave] = textBlock;
+                lbxPropiedades.Items.Add(new ListBoxItem { Content = textBlock });
+
+                if (campo.SeparadorDespues)
+                    lbxPropiedades.Items.Add(new Separator());
+            }
+        }
+
+        private void InicializarLeyendaEstados()
+        {
+            pnlLeyendaEstados.Children.Clear();
+
+            foreach (var (_, info) in _configuracionEstados)
+            {
+                var fila = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Margin = new Thickness(0, 2, 0, 2)
+                };
+
+                var cuadradito = new Border
+                {
+                    Width = 12,
+                    Height = 12,
+                    CornerRadius = new CornerRadius(2),
+                    BorderBrush = new SolidColorBrush(Color.FromRgb(153, 153, 153)),
+                    BorderThickness = new Thickness(1),
+                    Background = info.Fondo,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(0, 0, 6, 0)
+                };
+
+                var etiqueta = new TextBlock
+                {
+                    Text = info.Titulo,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+
+                fila.Children.Add(cuadradito);
+                fila.Children.Add(etiqueta);
+                pnlLeyendaEstados.Children.Add(fila);
+            }
+        }
+
+        #endregion
+
+
+        #region MÉTODOS VARIOS
+
+        private void ActualizarStatus(bool cargandoNota)
+        {
+            _cargandoNota = cargandoNota;
+            txtStatus.Text = cargandoNota
+                ? "Cargando..."
+                : "Listo";
+        }
+
+        /// <summary>
+        /// Devuelve true si Result es Yes y false si Result es No
+        /// </summary>
+        /// <param name="consulta"></param>
+        /// <returns></returns>
         private bool PedirConfirmacion(string consulta)
         {
             return MessageBox.Show(
@@ -82,50 +160,40 @@ namespace NexoPad._01view
 
         private void RevisarNotasYEscanearCarpeta(bool escanearHijas)
         {
-            GestionarNotasSinGuardar();
+            GestionarNotasSinGuardar(confirmar: true);
             EscanearCarpeta(escanearHijas);
         }
 
-        private void ProcesarGuardado(NotaItem notaSeleccionada)
+        private void ProcesarGuardadoDe(NotaItem notaSeleccionada)
         {
             int codigoProceso = gestor.GuardarNota(notaSeleccionada);
             if (codigoProceso == -1)
-                MessageBox.Show($"Hubo un error al guardar {notaSeleccionada.Nombre}", "Error de guardado");
+                MessageBox.Show($"Hubo un error al intentar guardar {notaSeleccionada.NombreCompleto}", "Error de guardado");
+        }
+
+        private void GestionarNotasSinGuardar(bool confirmar)
+        {
+            List<NotaItem> sinGuardar = gestor.Notas
+                .FindAll(n => n.Estado is EstadoNota.SinGuardar or EstadoNota.NuevaSinGuardar)
+                .ToList();
+
+            if (sinGuardar.Count == 0) 
+                return;
+            
+            if (confirmar && PedirConfirmacion($"Tienes {sinGuardar.Count} notas sin guardar. ¿Seguro que deseas proceder sin guardar?"))
+                return;
+
+            foreach (NotaItem nota in sinGuardar)
+            {
+                Debug.WriteLine("Guardando " + nota.NombreCompleto);
+                ProcesarGuardadoDe(nota);
+            }
         }
 
         #endregion
 
 
         #region CAMPOS Y PROPIEDADES
-
-        private void InicializarCamposPropiedades()
-        {
-            var definicionCampos = new[]
-            {
-                (Clave: "Tipo", Titulo: "Tipo: ", SeparadorDespues: false),
-                (Clave: "Categoria", Titulo: "Categoría: ", SeparadorDespues: false),
-                (Clave: "Tamanyo", Titulo: "Tamaño: ", SeparadorDespues: true),
-                (Clave: "Creado", Titulo: "Creado: ", SeparadorDespues: false),
-                (Clave: "Modificado", Titulo: "Modificado: ", SeparadorDespues: false),
-                (Clave: "UltimoAcceso", Titulo: "Último acceso: ", SeparadorDespues: true),
-                (Clave: "Estado", Titulo: "Estado: ", SeparadorDespues: false)
-            };
-
-            foreach (var campo in definicionCampos)
-            {
-                var textBlock = new TextBlock
-                {
-                    Text = campo.Titulo,
-                    Tag = campo.Titulo
-                };
-
-                _camposPropiedades[campo.Clave] = textBlock;
-                lbxPropiedades.Items.Add(new ListBoxItem { Content = textBlock });
-
-                if (campo.SeparadorDespues)
-                    lbxPropiedades.Items.Add(new Separator());
-            }
-        }
 
         private void ActualizarCamposYPropiedades()
         {
@@ -134,13 +202,13 @@ namespace NexoPad._01view
 
             var valores = new Dictionary<string, string?>
             {
-                ["Tipo"] = notaSeleccionada?.Tipo,
-                ["Categoria"] = notaSeleccionada?.Categoria,
-                ["Tamanyo"] = notaSeleccionada?.Tamanyo,
-                ["Creado"] = notaSeleccionada?.Creado,
-                ["Modificado"] = notaSeleccionada?.Modificado,
-                ["UltimoAcceso"] = notaSeleccionada?.UltimoAcceso,
-                ["Estado"] = estadoNota
+                ["Tipo"]            = notaSeleccionada?.Tipo,
+                ["Categoria"]       = notaSeleccionada?.Categoria,
+                ["Tamanyo"]         = notaSeleccionada?.Tamanyo,
+                ["Creado"]          = notaSeleccionada?.Creado,
+                ["Modificado"]      = notaSeleccionada?.Modificado,
+                ["UltimoAcceso"]    = notaSeleccionada?.UltimoAcceso,
+                ["Estado"]          = estadoNota
             };
 
             foreach (var (clave, textBlock) in _camposPropiedades)
@@ -149,7 +217,7 @@ namespace NexoPad._01view
                 EscribirCampo(textBlock, dato);
             }
 
-            _cargandoNota = true;
+            ActualizarStatus(cargandoNota: true);
             try
             {
                 if (notaSeleccionada is null)
@@ -164,17 +232,26 @@ namespace NexoPad._01view
             }
             finally
             {
-                _cargandoNota = false;
+                ActualizarStatus(cargandoNota: false);
             }
         }
 
         private void EscribirCampo(TextBlock? txtCampo, string? dato)
         {
+            if (txtCampo is null) return;
+
             string? titulo = txtCampo.Tag as string ?? string.Empty;
             txtCampo.Text = string.IsNullOrWhiteSpace(dato)
                 ? titulo + "<sin datos>"
                 : titulo + dato;
 
+        }
+
+        private string? FormatearEstado(EstadoNota? estado)
+        {
+            return estado.HasValue && _configuracionEstados.TryGetValue(estado.Value, out var info)
+                ? info.Titulo
+                : null;
         }
 
         private void RefrescarEstadoEnPropiedades(NotaItem? nota)
@@ -184,24 +261,6 @@ namespace NexoPad._01view
 
             string? dato = FormatearEstado(nota?.Estado);
             EscribirCampo(txtEstado, dato);
-        }
-
-        private void GestionarNotasSinGuardar()
-        {
-            List<NotaItem> sinGuardar = gestor.Notas
-                .FindAll(n => n.Estado is not EstadoNota.Guardada)
-                .ToList();
-
-            if (sinGuardar.Count == 0) 
-                return;
-
-            if (PedirConfirmacion($"Tienes {sinGuardar.Count} notas sin guardar. ¿Seguro que deseas proceder sin guardar?"))
-                return;
-
-            foreach (NotaItem item in sinGuardar)
-            {
-                //TODO: guardar cambios
-            }
         }
 
         #endregion
@@ -217,12 +276,12 @@ namespace NexoPad._01view
             int cantidad = notas.Count();
 
             if (cantidad > 0) {
-                notas.Sort((n1, n2) => n1.Nombre.CompareTo(n2.Nombre));    
+                notas.Sort((n1, n2) => n1.NombreSimple.CompareTo(n2.NombreSimple));    
                 foreach (var nota in notas)
                 {
-                    string nombreNota = string.IsNullOrEmpty(nota.Nombre)
+                    string nombreNota = string.IsNullOrEmpty(nota.NombreSimple)
                         ? "<sin título>"
-                        : nota.Nombre;
+                        : nota.NombreSimple;
                     var item = new ListBoxItem
                     {
                         Content = nombreNota,
@@ -237,20 +296,18 @@ namespace NexoPad._01view
             ActualizarCamposYPropiedades();
         }
 
+        /// <summary>
+        /// Cambia el fondo del nombre en la lísta según su estado
+        /// </summary>
+        /// <param name="item"></param>
         private void RefrescarEstiloItem(ListBoxItem item)
         {
             if (item.Tag is not NotaItem nota)
                 return;
 
-            item.Background = nota.Estado switch
-            {
-                EstadoNota.Guardada                 =>      BrushGuardada,
-                EstadoNota.SinGuardar               =>      BrushSinGuardar,
-                EstadoNota.NuevaSinGuardar          =>      BrushNuevaSinGuardar,
-                EstadoNota.ExternamenteModificada   =>      BrushModificadaExterna,
-                EstadoNota.Error                    =>      BrushError,
-                _                                   =>      BrushGuardada
-            };
+            item.Background = _configuracionEstados.TryGetValue(nota.Estado, out var info)
+                ? info.Fondo
+                : Brushes.Transparent;
         }
 
         /// <summary>
@@ -265,7 +322,7 @@ namespace NexoPad._01view
         }
 
         /// <summary>
-        /// Para uso en eventos iniciados activamente por el usuario, si hay nota en la selección, devuelve true
+        /// Para uso en eventos iniciados activamente por el usuario, devuelve true si hay nota en la selección
         /// </summary>
         /// <param name="nota"></param>
         /// <returns></returns>
@@ -283,14 +340,40 @@ namespace NexoPad._01view
         #endregion
 
 
-        #region EVENTOS MENU
+        #region EVENTOS EDICIÓN
+
+        private void Crear_Click(object sender, RoutedEventArgs e)
+        {
+            throw new NotImplementedException();
+        }
 
         private void Guardar_Click(object sender, RoutedEventArgs e)
         {
             if (!TryConGetNotaSeleccionada(out NotaItem? notaSeleccionada))
                 return;
 
-            ProcesarGuardado(notaSeleccionada);
+            ProcesarGuardadoDe(notaSeleccionada);
+        }
+
+        private void GuardarTodo_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryConGetNotaSeleccionada(out NotaItem? notaSeleccionada))
+                return;
+
+            GestionarNotasSinGuardar(confirmar: false);
+        }
+
+        private void Borrar_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryConGetNotaSeleccionada(out NotaItem? notaSeleccionada))
+                return;
+
+            if (!PedirConfirmacion($"¿Seguro que deseas borrar {notaSeleccionada.NombreCompleto}? Esta acción no se puede deshacer."))
+                return;
+
+            int codigoProceso = gestor.BorrarNota(notaSeleccionada);
+            if (codigoProceso == -1)
+                MessageBox.Show($"Hubo un error al intentar borrar {notaSeleccionada.NombreCompleto}", "Error de borrado");
         }
 
         private void Deshacer_Click(object sender, RoutedEventArgs e)
@@ -309,25 +392,10 @@ namespace NexoPad._01view
             }
         }
 
-        private void TogglePropiedades_Click(object sender, RoutedEventArgs e) 
-        {
-            panelPropiedades.Visibility = panelPropiedades.IsVisible
-                    ? Visibility.Collapsed
-                    : Visibility.Visible;
-        }
-
-        private void Salir_Click(object sender, RoutedEventArgs e)
-        {
-            if (!PedirConfirmacion("¿Seguro que quieres salir? Los datos sin guardar se borrarán."))
-                return;
-
-            Environment.Exit(exitCode: 0);
-        }
-
         #endregion
 
 
-        #region EVENTOS EDITOR
+        #region EVENTOS CARPETAS
 
         private void VerCarpeta_Click(object sender, RoutedEventArgs e)
         {
@@ -347,7 +415,10 @@ namespace NexoPad._01view
 
         private void EscanearCarpetaConHijas_Click(object sender, RoutedEventArgs e) => RevisarNotasYEscanearCarpeta(escanearHijas: true);
 
-        private void ListaNotas_SelectionChanged(object sender, SelectionChangedEventArgs e) => ActualizarCamposYPropiedades();
+        #endregion
+
+
+        #region EVENTOS ACTIVOS
 
         private void CopiarRuta_Click(object sender, RoutedEventArgs e) => Clipboard.SetText(tbxCarpetaPadre.Text);
 
@@ -355,7 +426,31 @@ namespace NexoPad._01view
 
         private void BorrarRuta_Click(object sender, RoutedEventArgs e) => tbxCarpetaPadre.Clear();
 
+        private void RefrescarLista_Click(object sender, RoutedEventArgs e) => ListarFicheros();
+
         private void RefrescarPropiedades_Click(object sender, RoutedEventArgs e) => ActualizarCamposYPropiedades();
+
+        private void TogglePropiedades_Click(object sender, RoutedEventArgs e) 
+        {
+            panelPropiedades.Visibility = panelPropiedades.IsVisible
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+        }
+
+        private void Salir_Click(object sender, RoutedEventArgs e)
+        {
+            if (!PedirConfirmacion("¿Seguro que quieres salir? Los datos sin guardar se borrarán."))
+                return;
+
+            Environment.Exit(exitCode: 0);
+        }
+
+        #endregion
+
+
+        #region EVENTOS PASIVOS
+
+        private void ListaNotas_SelectionChanged(object sender, SelectionChangedEventArgs e) => ActualizarCamposYPropiedades();
 
         private void TextoEditorCambiado_TextChanged(object sender, TextChangedEventArgs e)
         {
@@ -366,8 +461,8 @@ namespace NexoPad._01view
                 return;
 
             notaSeleccionada.ContenidoEditado = tbxEditorTexto.Text;
-            RefrescarEstiloItem(itemSeleccionado);
             RefrescarEstadoEnPropiedades(notaSeleccionada);
+            RefrescarEstiloItem(itemSeleccionado);
         }
 
         private void CambiarRuta_Click(object sender, RoutedEventArgs e)

@@ -11,7 +11,8 @@ namespace NexoPad._02back
 
         public string RutaCompleta { get; set; } = string.Empty;
         public string CarpetaPadre { get; set; } = string.Empty;
-        public string Nombre { get; set; } = string.Empty;
+        public string NombreSimple { get; set; } = string.Empty;
+        public string NombreCompleto { get; set; } = string.Empty;
         public string ContenidoOriginal { get; set; } = string.Empty;
         public string ContenidoEditado { get; set; } = string.Empty;
         public EstadoNota Estado
@@ -51,7 +52,8 @@ namespace NexoPad._02back
             {
                 RutaCompleta = ruta,
                 CarpetaPadre = info.DirectoryName ?? string.Empty,
-                Nombre = Path.GetFileNameWithoutExtension(ruta).Trim(), // o Path.GetFileName(ruta) si quieres la extensión, 
+                NombreSimple = Path.GetFileNameWithoutExtension(ruta).Trim(),
+                NombreCompleto = Path.GetFileName(ruta).Trim(),
                 ContenidoOriginal = texto,
                 ContenidoEditado = texto,
                 Tipo = string.IsNullOrWhiteSpace(info.Extension) ? "Archivo" : info.Extension.ToUpperInvariant(),

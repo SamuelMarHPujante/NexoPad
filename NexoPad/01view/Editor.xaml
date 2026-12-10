@@ -8,39 +8,17 @@
         Title="Editor" Height="600" Width="1200"
         WindowStartupLocation="CenterScreen" Icon="/NexoPad_single.jpg">
     <DockPanel>
-        <!-- Panel de propiedades -->
+        <!-- Panel de propiedades y leyenda de estados -->
         <DockPanel x:Name="panelPropiedades" DockPanel.Dock="Right" Width="200">
+            <!-- Leyenda de estados -->
             <Border DockPanel.Dock="Bottom" BorderBrush="#D0D0D0" BorderThickness="0,1,0,0" Padding="8,6">
                 <StackPanel>
                     <TextBlock Text="Leyenda de estados" FontWeight="SemiBold" Margin="0,0,0,6"/>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#999999" BorderThickness="1" Background="Transparent" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="Guardada" VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#C49000" BorderThickness="1" Background="#3CFFC107" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="Sin guardar" VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#C66900" BorderThickness="1" Background="#3CFF9800" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="Nueva sin guardar" VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#1565C0" BorderThickness="1" Background="#3C2196F3" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="Modificada fuera" VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#B71C1C" BorderThickness="1" Background="#46F44336" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="Error" VerticalAlignment="Center"/>
-                    </StackPanel>
+                    <StackPanel x:Name="pnlLeyendaEstados"/>
                 </StackPanel>
             </Border>
 
+            <!-- Panel de propiedades -->
             <ListBox x:Name="lbxPropiedades">
                 <ListBoxItem>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -106,7 +84,7 @@
         <!-- Barra de estado -->
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem HorizontalAlignment="Left">
-                <TextBlock Text="Listo"/>
+                <TextBlock x:Name="txtStatus" Text="Vacío..."/>
             </StatusBarItem>
 
             <StatusBarItem HorizontalAlignment="Right">
@@ -116,59 +94,64 @@
 
         <!-- Lista de notas -->
         <DockPanel x:Name="panelLista" DockPanel.Dock="Left" Width="200">
+            <!-- Botones operativos -->
             <Border DockPanel.Dock="Top" BorderBrush="#D0D0D0" BorderThickness="0,0,0,1" Padding="4">
                 <DockPanel LastChildFill="False">
                     <!-- Izquierda: Crear, Guardar, Guardar todo, Borrar -->
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                        <!-- Crear nota (+) -->
-                        <Button Padding="5,3" Margin="0,0,2,0" ToolTip="Crear nota">
+                        <!-- Crear nota -->
+                        <Button Padding="5,3" Margin="0,0,2,0" ToolTip="Crear nota" Click="Crear_Click">
                             <Viewbox Width="13" Height="13">
-                                <Path Data="M 7,1 L 7,13 M 1,7 L 13,7"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Path Data="{StaticResource IconoCrear}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineJoin="Round"/>
                             </Viewbox>
                         </Button>
 
                         <!-- Guardar nota -->
-                        <Button Padding="5,3" Margin="0,0,2,0" ToolTip="Guardar nota">
+                        <Button Padding="5,3" ToolTip="Guardar nota" Click="Guardar_Click">
                             <Viewbox Width="13" Height="13">
-                                <Path Data="M 2,2 L 10,2 L 12,4 L 12,12 L 2,12 Z M 4,2 L 4,6 L 9,6 L 9,2 M 4,12 L 4,8 L 10,8 L 10,12"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.4" StrokeLineJoin="Round"/>
+                                <Path Data="{StaticResource IconoGuardar}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineJoin="Round"/>
                             </Viewbox>
                         </Button>
-
                         <!-- Guardar todo -->
-                        <Button Padding="5,3" Margin="0,0,2,0" ToolTip="Guardar todo">
+                        <Button Padding="5,3" Margin="0,0,2,0" ToolTip="Guardar todo" Click="GuardarTodo_Click">
                             <Viewbox Width="13" Height="13">
-                                <Path Data="M 4,1 L 12,1 L 13,2 L 13,10 L 4,10 Z M 1,4 L 9,4 L 10,5 L 10,13 L 1,13 Z"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.4" StrokeLineJoin="Round"/>
+                                <Path Data="{StaticResource IconoGuardarTodo}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineJoin="Round"/>
                             </Viewbox>
                         </Button>
 
-                        <!-- Borrar nota (X) -->
-                        <Button Padding="5,3" Margin="0,0,2,0" ToolTip="Borrar nota">
+                        <!-- Borrar nota -->
+                        <Button Padding="5,3" Margin="0,0,2,0" ToolTip="Borrar nota" Click="Borrar_Click">
                             <Viewbox Width="13" Height="13">
-                                <Path Data="M 3,3 L 11,11 M 11,3 L 3,11"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Path Data="{StaticResource IconoBorrar}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineJoin="Round"/>
                             </Viewbox>
                         </Button>
                     </StackPanel>
 
                     <!-- Derecha: Refrescar lista -->
-                    <Button DockPanel.Dock="Right" Padding="5,3" ToolTip="Refrescar lista">
+                    <Button DockPanel.Dock="Right" Padding="5,3" ToolTip="Refrescar lista" Click="RefrescarLista_Click">
                         <Viewbox Width="13" Height="13">
-                            <Path Data="M 11,4 A 5,5 0 1,0 12,8 M 11,1 L 11,4.5 L 7.5,4.5"
-                              Fill="{x:Null}"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="{StaticResource IconoRefrescar}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineJoin="Round"/>
                         </Viewbox>
                     </Button>
                 </DockPanel>
             </Border>
 
+            <!-- Lista de notas -->
             <ListBox x:Name="lbxListaNotas" SelectionChanged="ListaNotas_SelectionChanged"/>
         </DockPanel>
         
