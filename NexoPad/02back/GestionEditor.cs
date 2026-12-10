@@ -35,10 +35,11 @@ namespace NexoPad._02back
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(notaPorGuardar.RutaCompleta))
+                string? rutaNota = notaPorGuardar.RutaCompleta;
+                if (string.IsNullOrWhiteSpace(rutaNota))
                     return -1;
 
-                File.WriteAllText(notaPorGuardar.RutaCompleta, notaPorGuardar.ContenidoEditado, Encoding.UTF8);
+                File.WriteAllText(rutaNota, notaPorGuardar.ContenidoEditado, Encoding.UTF8);
                 notaPorGuardar.MarcarComoGuardada();
                 return 0;
             }
