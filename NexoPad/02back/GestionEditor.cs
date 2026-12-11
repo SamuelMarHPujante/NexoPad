@@ -118,6 +118,8 @@ namespace NexoPad._02back
             }
         }
 
+        #region CAMBIO DE RUTA
+
         public int CambiarRuta(NotaItem notaPorMover, string carpetaDestino)
         {
             try
@@ -138,6 +140,7 @@ namespace NexoPad._02back
                 string nombreArchivo = Path.GetFileName(rutaOriginal);
                 string rutaArchivoDestino = Path.Combine(carpetaDestino, nombreArchivo);
 
+                //TODO: si la ruta es idéntica, abre el explorador, si no, la traslada como tal
                 if (string.Equals(
                         Path.GetFullPath(rutaOriginal),
                         Path.GetFullPath(rutaArchivoDestino),
@@ -167,5 +170,7 @@ namespace NexoPad._02back
                 return -1;
             }
         }
+
+        #endregion
     }
 }

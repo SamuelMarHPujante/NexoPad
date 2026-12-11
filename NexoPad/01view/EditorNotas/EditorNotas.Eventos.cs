@@ -144,6 +144,7 @@ namespace NexoPad._01view.EditorNotas
             if (!PedirConfirmacion("¿Estás seguro de que deseas cambiar la ruta de este archivo?"))
                 return;
 
+            //TODO: si la ruta es idéntica, abre el explorador, si no, la traslada como tal
             string carpetaDestino = tbxCarpetaPadre.Text.Trim();
             int codigoProceso = gestor.CambiarRuta(notaSeleccionada, carpetaDestino);
 
