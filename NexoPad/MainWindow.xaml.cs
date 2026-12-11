@@ -1,4 +1,5 @@
 ﻿using NexoPad._01view;
+using NexoPad._01view.EditorNotas;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -24,9 +25,9 @@ namespace NexoPad
             InitializeComponent();
             _pantallas = new Dictionary<Button, Func<Window>>()
             {
-                [btnAbrirEditor] = () => new Editor(),
-                [btnEscanearYEditar] = () => new Editor(escanearHijas: false),
-                [btnEscanearTodasYEditar] = () => new Editor(escanearHijas: true),
+                [btnAbrirEditor] = () => new EditorNotas(),
+                [btnEscanearYEditar] = () => new EditorNotas(escanearHijas: false),
+                [btnEscanearTodasYEditar] = () => new EditorNotas(escanearHijas: true),
                 // PARA MÁS PANTALLAS A FUTURO
             };
         }
