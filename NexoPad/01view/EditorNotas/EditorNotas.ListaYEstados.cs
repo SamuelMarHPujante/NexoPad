@@ -12,11 +12,11 @@ namespace NexoPad._01view.EditorNotas
     {
         private readonly Dictionary<EstadoNota, (string Titulo, Brush Fondo)> _configuracionEstados = new()
         {
-            [EstadoNota.Guardada] = ("Guardada", Brushes.Transparent),
-            [EstadoNota.SinGuardar] = ("Sin guardar", new SolidColorBrush(Color.FromArgb(110, 255, 193, 7))),
-            [EstadoNota.NuevaSinGuardar] = ("Nueva sin guardar", new SolidColorBrush(Color.FromArgb(110, 255, 152, 0))),
-            [EstadoNota.ExternamenteModificada] = ("Modificada fuera", new SolidColorBrush(Color.FromArgb(110, 33, 150, 243))),
-            [EstadoNota.Error] = ("Error", new SolidColorBrush(Color.FromArgb(120, 244, 67, 54)))
+            [EstadoNota.Guardada]                   = ("Guardada",              Brushes.Transparent),
+            [EstadoNota.SinGuardar]                 = ("Sin guardar",           new SolidColorBrush(Color.FromArgb(110, 255, 193, 7))),
+            [EstadoNota.NuevaSinGuardar]            = ("Nueva sin guardar",     new SolidColorBrush(Color.FromArgb(110, 255, 152, 0))),
+            [EstadoNota.ExternamenteModificada]     = ("Modificada fuera",      new SolidColorBrush(Color.FromArgb(110, 33, 150, 243))),
+            [EstadoNota.Error]                      = ("Error",                 new SolidColorBrush(Color.FromArgb(120, 244, 67, 54)))
         };
 
         private void InicializarLeyendaEstados()
@@ -87,7 +87,7 @@ namespace NexoPad._01view.EditorNotas
         /// <summary>
         /// Cambia el fondo del nombre en la lísta según su estado
         /// </summary>
-        /// <param name="item"></param>
+        /// <param name="item">Objeto de la lista el cual altera su fondo</param>
         private void RefrescarEstiloItem(ListBoxItem item)
         {
             if (item.Tag is not NotaItem nota)
@@ -101,7 +101,9 @@ namespace NexoPad._01view.EditorNotas
         /// <summary>
         /// Para uso de eventos automáticos por el sistema, el método padre ejecuta o no según el resultado
         /// </summary>
-        /// <returns></returns>
+        /// <returns>
+        /// La nota que está seleccionada en la lista o <c>null</c> si no la hay
+        /// </returns>
         private NotaItem? GetNotaSeleccionada()
         {
             return lbxListaNotas.SelectedItem is ListBoxItem { Tag: NotaItem nota }
@@ -112,8 +114,10 @@ namespace NexoPad._01view.EditorNotas
         /// <summary>
         /// Para uso en eventos iniciados activamente por el usuario, devuelve true si hay nota en la selección
         /// </summary>
-        /// <param name="nota"></param>
-        /// <returns></returns>
+        /// <param name="nota">Objeto <c>out</c> que saca la nota seleccionada o <c>null</c> si no la hay</param>
+        /// <returns>
+        /// <c>true</c> si hay nota seleccionada y <c>false</c> si no existe
+        /// </returns>
         private bool TryConGetNotaSeleccionada(out NotaItem? nota)
         {
             nota = GetNotaSeleccionada();

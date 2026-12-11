@@ -46,13 +46,13 @@ namespace NexoPad._01view.EditorNotas
 
             var valores = new Dictionary<string, string?>
             {
-                ["Tipo"] = notaSeleccionada?.Tipo,
-                ["Categoria"] = notaSeleccionada?.Categoria,
-                ["Tamanyo"] = notaSeleccionada?.Tamanyo,
-                ["Creado"] = notaSeleccionada?.Creado,
-                ["Modificado"] = notaSeleccionada?.Modificado,
-                ["UltimoAcceso"] = notaSeleccionada?.UltimoAcceso,
-                ["Estado"] = estadoNota
+                ["Tipo"]            = notaSeleccionada?.Tipo,
+                ["Categoria"]       = notaSeleccionada?.Categoria,
+                ["Tamanyo"]         = notaSeleccionada?.Tamanyo,
+                ["Creado"]          = notaSeleccionada?.Creado,
+                ["Modificado"]      = notaSeleccionada?.Modificado,
+                ["UltimoAcceso"]    = notaSeleccionada?.UltimoAcceso,
+                ["Estado"]          = estadoNota
             };
 
             foreach (var (clave, textBlock) in _camposPropiedades)

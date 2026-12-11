@@ -11,6 +11,29 @@ namespace NexoPad._01view.EditorNotas
 {
     public partial class EditorNotas
     {
+        #region EVENTOS CARPETAS
+
+        private void VerCarpeta_Click(object sender, RoutedEventArgs e)
+        {
+            string rutaCarpeta = tbxCarpetaPadre.Text.Trim();
+            if (!string.IsNullOrEmpty(rutaCarpeta) && Directory.Exists(rutaCarpeta))
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = rutaCarpeta,
+                    UseShellExecute = true
+                });
+            }
+            else MessageBox.Show("La ruta es inválida o está vacía", "Error");
+        }
+
+        private void EscanearCarpetaUnica_Click(object sender, RoutedEventArgs e) => RevisarNotasYEscanearCarpeta(escanearHijas: false);
+
+        private void EscanearCarpetaConHijas_Click(object sender, RoutedEventArgs e) => RevisarNotasYEscanearCarpeta(escanearHijas: true);
+
+        #endregion
+
+
         #region EVENTOS EDICIÓN
 
         private void Crear_Click(object sender, RoutedEventArgs e)
@@ -62,29 +85,6 @@ namespace NexoPad._01view.EditorNotas
                 tbxEditorTexto.Redo();
             }
         }
-
-        #endregion
-
-
-        #region EVENTOS CARPETAS
-
-        private void VerCarpeta_Click(object sender, RoutedEventArgs e)
-        {
-            string rutaCarpeta = tbxCarpetaPadre.Text.Trim();
-            if (!string.IsNullOrEmpty(rutaCarpeta) && Directory.Exists(rutaCarpeta))
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = rutaCarpeta,
-                    UseShellExecute = true
-                });
-            }
-            else MessageBox.Show("La ruta es inválida o está vacía", "Error");
-        }
-
-        private void EscanearCarpetaUnica_Click(object sender, RoutedEventArgs e) => RevisarNotasYEscanearCarpeta(escanearHijas: false);
-
-        private void EscanearCarpetaConHijas_Click(object sender, RoutedEventArgs e) => RevisarNotasYEscanearCarpeta(escanearHijas: true);
 
         #endregion
 

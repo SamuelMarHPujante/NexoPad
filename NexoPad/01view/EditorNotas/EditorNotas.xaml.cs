@@ -54,10 +54,12 @@ namespace NexoPad._01view.EditorNotas
         }
 
         /// <summary>
-        /// Devuelve true si Result es Yes y false si Result es No
+        /// Lanza un <c>MessageBox</c> para consultar al usuario si proceder ante un proceso 
         /// </summary>
-        /// <param name="consulta"></param>
-        /// <returns></returns>
+        /// <param name="consulta">Pregunta que muestra al usuario en el <c>MessageBox</c></param>
+        /// <returns>
+        /// <c>true</c> si <c>MessageBoxResult</c> es Yes y <c>false</c> si es No
+        /// </returns>
         private bool PedirConfirmacion(string consulta)
         {
             return MessageBox.Show(
