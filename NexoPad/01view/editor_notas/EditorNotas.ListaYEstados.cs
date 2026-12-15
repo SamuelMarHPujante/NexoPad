@@ -6,7 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace NexoPad._01view.EditorNotas
+namespace NexoPad._01view.editor_notas
 {
     public partial class EditorNotas
     {

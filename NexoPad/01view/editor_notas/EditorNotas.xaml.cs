@@ -14,7 +14,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace NexoPad._01view.EditorNotas
+namespace NexoPad._01view.editor_notas
 {
     /// <summary>
     /// Lógica de interacción para EditorNotas.xaml

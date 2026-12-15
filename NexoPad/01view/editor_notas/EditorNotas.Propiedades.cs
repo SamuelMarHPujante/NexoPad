@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Windows.Controls;
 
-namespace NexoPad._01view.EditorNotas
+namespace NexoPad._01view.editor_notas
 {
     public partial class EditorNotas
     {
