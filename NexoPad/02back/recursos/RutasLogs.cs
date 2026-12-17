@@ -11,7 +11,7 @@ namespace NexoPad._02back.recursos
         /// Obtiene la ruta absoluta del directorio donde se guardan los archivos de log.
         /// Se construye a partir del directorio base del ejecutable para evitar fallos con rutas relativas.
         /// </summary>
-        public static string CarpetaLogs => Path.Combine(AppContext.BaseDirectory, "03data", "logs");
+        public static string CarpetaLogs => Path.Combine(AppContext.BaseDirectory, "logs");
 
         /// <summary>
         /// Obtiene la ruta completa del archivo de log para la actividad general de la aplicación.

@@ -142,22 +142,91 @@ namespace NexoPad._01view.editor_notas
             if (!TryConGetNotaSeleccionada(out NotaItem? notaSeleccionada))
                 return;
 
-            if (!PedirConfirmacion("¿Estás seguro de que deseas cambiar la ruta de este archivo?"))
+            var dialog = new Microsoft.Win32.OpenFolderDialog
+            {
+                Title = "Seleccionar carpeta de destino",
+                Multiselect = false,
+                InitialDirectory = Directory.Exists(notaSeleccionada!.CarpetaPadre)
+                    ? notaSeleccionada.CarpetaPadre
+                    : AppContext.BaseDirectory
+            };
+
+            if (dialog.ShowDialog() != true)
                 return;
 
-            //TODO: si la ruta es idéntica, abre el explorador, si no, la traslada como tal
-            string carpetaDestino = tbxCarpetaPadre.Text.Trim();
-            int codigoProceso = gestor.CambiarRuta(notaSeleccionada, carpetaDestino);
+            if (!PedirConfirmacion($"¿Trasladar '{notaSeleccionada.NombreCompleto}' a '{dialog.FolderName}'?"))
+                return;
 
+            int codigoProceso = gestor.CambiarRuta(notaSeleccionada, dialog.FolderName);
             if (codigoProceso == -1)
-                MessageBox.Show("La ruta no es válida o faltan permisos", "Error de traslado");
-            else
             {
-                tbxCarpetaPadre.Text = notaSeleccionada.CarpetaPadre;
-                MessageBox.Show("Archivo movido con éxito", "Traslado exitoso");
+                MessageBox.Show("La ruta no es válida o faltan permisos", "Error de traslado");
+                return;
             }
+
+            tbxCarpetaPadre.Text = notaSeleccionada.CarpetaPadre;
+            ActualizarCamposYPropiedades();
+            MessageBox.Show("Archivo movido con éxito", "Traslado exitoso");
         }
 
         #endregion
+
+        private void AbrirLogActividad_Click(object sender, RoutedEventArgs e)
+        {
+            RegistroLogs.Registrar("Abriendo log de actividad desde el editor.", NivelLog.Info);
+            RegistroLogs.AbrirLog(RutasLogs.RutaLogApp);
+        }
+
+        private void AbrirLogErrores_Click(object sender, RoutedEventArgs e)
+        {
+            RegistroLogs.Registrar("Abriendo log de errores desde el editor.", NivelLog.Info);
+            RegistroLogs.AbrirLog(RutasLogs.RutaLogErrores);
+        }
+
+        private void LimpiarLogs_Click(object sender, RoutedEventArgs e)
+        {
+            if (!PedirConfirmacion("¿Seguro que deseas borrar los archivos de log actuales?"))
+                return;
+
+            RegistroLogs.BorrarLog(RutasLogs.RutaLogApp);
+            RegistroLogs.BorrarLog(RutasLogs.RutaLogErrores);
+            RegistroLogs.Registrar("Logs limpiados desde el editor.", NivelLog.Info);
+        }
+
+        private void AcercaDe_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show(
+                "NexoPad — Editor de notas en WPF/C#.\nGestión no bloqueante con trazabilidad de estados y logs.",
+                "Acerca de NexoPad",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+
+        private void DescartarCambios_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryConGetNotaSeleccionada(out NotaItem? notaSeleccionada))
+                return;
+
+            if (!PedirConfirmacion($"¿Descartar los cambios no guardados en '{notaSeleccionada!.NombreCompleto}'?"))
+                return;
+
+            notaSeleccionada.ContenidoEditado = notaSeleccionada.ContenidoOriginal;
+
+            ActualizarStatus(cargandoNota: true);
+            try
+            {
+                tbxEditorTexto.Text = notaSeleccionada.ContenidoEditado;
+            }
+            finally
+            {
+                ActualizarStatus(cargandoNota: false);
+            }
+
+            if (lbxListaNotas.SelectedItem is ListBoxItem itemSeleccionado)
+                RefrescarEstiloItem(itemSeleccionado);
+
+            RefrescarEstadoEnPropiedades(notaSeleccionada);
+            RegistroLogs.Registrar($"Cambios descartados en '{notaSeleccionada.NombreCompleto}'.", NivelLog.Info);
+        }
     }
 }

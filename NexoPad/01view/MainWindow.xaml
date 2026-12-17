@@ -5,21 +5,41 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NexoPad._01view"
         mc:Ignorable="d"
-        Title="NexoPad" Height="350" Width="500"
-        WindowStartupLocation="CenterScreen" Icon="../NexoPad_single.jpg">
-    
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Image Height="100" Width="100" Source="/NexoPad_single.jpg"/>
-        <TextBlock Text="NexoPad" FontSize="36" FontWeight="Bold"
-        Foreground="SteelBlue" HorizontalAlignment="Center"/>
+        Title="NexoPad" Height="380" Width="520"
+        WindowStartupLocation="CenterScreen" Icon="../NexoPad_single.jpg"
+        Loaded="MainWindow_Loaded" Closing="MainWindow_Closing">
 
-        <Button x:Name="btnAbrirEditor" Content="Abrir editor"
-        Width="150" Height="35" Margin="0,20,0,0" Click="Menus_Click"/>
+    <DockPanel Margin="16">
+        <!-- Pie inferior con utilidades rápidas de logs -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,12,0,0">
+            <DockPanel LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="Registros:" Foreground="#666666" VerticalAlignment="Center" Margin="0,0,8,0"/>
 
-        <Button x:Name="btnEscanearYEditar" Content="Escanear carpeta"
-        Width="150" Height="35" Margin="0,10,0,0" Click="Menus_Click"/>
-        
-        <Button x:Name="btnEscanearTodasYEditar" Content="Escanear carpetas"
-        Width="150" Height="35" Margin="0,10,0,0" Click="Menus_Click"/>
-    </StackPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button x:Name="btnAbrirLogApp" Content="Ver log" Padding="8,3" Margin="0,0,6,0"
+                            ToolTip="Abrir registro de actividad general" Click="Log_Click"/>
+                    <Button x:Name="btnAbrirLogErrores" Content="Ver errores" Padding="8,3" Margin="0,0,6,0"
+                            ToolTip="Abrir registro de errores" Click="Log_Click"/>
+                    <Button x:Name="btnBorrarLogs" Content="Limpiar logs" Padding="8,3"
+                            ToolTip="Eliminar archivos de log actuales" Click="Log_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Acciones principales de inicio -->
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Image Height="90" Width="90" Source="/NexoPad_single.jpg" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock Text="NexoPad" FontSize="34" FontWeight="Bold"
+                       Foreground="SteelBlue" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+
+            <Button x:Name="btnAbrirEditor" Content="Abrir editor"
+                    Width="170" Height="34" Margin="0,18,0,0" Click="Menus_Click"/>
+
+            <Button x:Name="btnEscanearYEditar" Content="Escanear carpeta"
+                    Width="170" Height="34" Margin="0,8,0,0" Click="Menus_Click"/>
+
+            <Button x:Name="btnEscanearTodasYEditar" Content="Escanear carpetas"
+                    Width="170" Height="34" Margin="0,8,0,0" Click="Menus_Click"/>
+        </StackPanel>
+    </DockPanel>
 </Window>
