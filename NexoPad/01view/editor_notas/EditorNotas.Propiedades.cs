@@ -2,7 +2,6 @@
 using NexoPad._02back.recursos;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Windows.Controls;
 
 namespace NexoPad._01view.editor_notas
@@ -13,6 +12,9 @@ namespace NexoPad._01view.editor_notas
 
         private void InicializarCamposPropiedades()
         {
+            lbxPropiedades.Items.Clear();
+            _camposPropiedades.Clear();
+
             var definicionCampos = new[]
             {
                 (Clave: "Estado",       Titulo: "Estado: ",        SeparadorDespues: true),
@@ -43,17 +45,19 @@ namespace NexoPad._01view.editor_notas
         private void ActualizarCamposYPropiedades()
         {
             NotaItem? notaSeleccionada = GetNotaSeleccionada();
+            _notaActiva = notaSeleccionada;
+
             string? estadoNota = FormatearEstado(notaSeleccionada?.Estado);
 
             var valores = new Dictionary<string, string?>
             {
-                ["Tipo"]            = notaSeleccionada?.Tipo,
-                ["Categoria"]       = notaSeleccionada?.Categoria,
-                ["Tamanyo"]         = notaSeleccionada?.Tamanyo,
-                ["Creado"]          = notaSeleccionada?.Creado,
-                ["Modificado"]      = notaSeleccionada?.Modificado,
-                ["UltimoAcceso"]    = notaSeleccionada?.UltimoAcceso,
-                ["Estado"]          = estadoNota
+                ["Tipo"] = notaSeleccionada?.Tipo,
+                ["Categoria"] = notaSeleccionada?.Categoria,
+                ["Tamanyo"] = notaSeleccionada?.Tamanyo,
+                ["Creado"] = notaSeleccionada?.Creado,
+                ["Modificado"] = notaSeleccionada?.Modificado,
+                ["UltimoAcceso"] = notaSeleccionada?.UltimoAcceso,
+                ["Estado"] = estadoNota
             };
 
             foreach (var (clave, textBlock) in _camposPropiedades)
@@ -83,13 +87,13 @@ namespace NexoPad._01view.editor_notas
 
         private void EscribirCampo(TextBlock? txtCampo, string? dato)
         {
-            if (txtCampo is null) return;
+            if (txtCampo is null)
+                return;
 
             string? titulo = txtCampo.Tag as string ?? string.Empty;
             txtCampo.Text = string.IsNullOrWhiteSpace(dato)
                 ? titulo + "<sin datos>"
                 : titulo + dato;
-
         }
 
         private string? FormatearEstado(EstadoNota? estado)

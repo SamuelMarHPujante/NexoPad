@@ -2,7 +2,7 @@
 using NexoPad._02back.recursos;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -11,13 +11,15 @@ namespace NexoPad._01view.editor_notas
 {
     public partial class EditorNotas
     {
+        private NotaItem? _notaActiva;
+
         private readonly Dictionary<EstadoNota, (string Titulo, Brush Fondo)> _configuracionEstados = new()
         {
-            [EstadoNota.Guardada]                   = ("Guardada",              Brushes.Transparent),
-            [EstadoNota.SinGuardar]                 = ("Sin guardar",           new SolidColorBrush(Color.FromArgb(110, 255, 193, 7))),
-            [EstadoNota.NuevaSinGuardar]            = ("Nueva sin guardar",     new SolidColorBrush(Color.FromArgb(110, 255, 152, 0))),
-            [EstadoNota.ExternamenteModificada]     = ("Modificada fuera",      new SolidColorBrush(Color.FromArgb(110, 33, 150, 243))),
-            [EstadoNota.Error]                      = ("Error",                 new SolidColorBrush(Color.FromArgb(120, 244, 67, 54)))
+            [EstadoNota.Guardada] = ("Guardada", Brushes.Transparent),
+            [EstadoNota.SinGuardar] = ("Sin guardar", new SolidColorBrush(Color.FromArgb(110, 255, 193, 7))),
+            [EstadoNota.NuevaSinGuardar] = ("Nueva sin guardar", new SolidColorBrush(Color.FromArgb(110, 255, 152, 0))),
+            [EstadoNota.ExternamenteModificada] = ("Modificada fuera", new SolidColorBrush(Color.FromArgb(110, 33, 150, 243))),
+            [EstadoNota.Error] = ("Error", new SolidColorBrush(Color.FromArgb(120, 244, 67, 54)))
         };
 
         private void InicializarLeyendaEstados()
@@ -61,16 +63,17 @@ namespace NexoPad._01view.editor_notas
             lbxListaNotas.Items.Clear();
 
             var notas = gestor.NotasListadas;
-            int cantidad = notas.Count();
+            int cantidad = notas.Count;
 
             if (cantidad > 0)
             {
-                notas.Sort((n1, n2) => n1.NombreSimple.CompareTo(n2.NombreSimple));
+                notas.Sort((n1, n2) => string.Compare(n1.NombreSimple, n2.NombreSimple, StringComparison.OrdinalIgnoreCase));
                 foreach (var nota in notas)
                 {
                     string nombreNota = string.IsNullOrEmpty(nota.NombreSimple)
                         ? "<sin título>"
                         : nota.NombreSimple;
+
                     var item = new ListBoxItem
                     {
                         Content = nombreNota,
@@ -81,14 +84,15 @@ namespace NexoPad._01view.editor_notas
                     lbxListaNotas.Items.Add(item);
                 }
             }
+
             txtCantidadNotas.Text = $"{cantidad} notas";
             ActualizarCamposYPropiedades();
         }
 
         /// <summary>
-        /// Cambia el fondo del nombre en la lísta según su estado
+        /// Cambia el fondo del nombre en la lista según su estado.
         /// </summary>
-        /// <param name="item">Objeto de la lista el cual altera su fondo</param>
+        /// <param name="item">Elemento de la lista cuyo fondo se actualiza.</param>
         private void RefrescarEstiloItem(ListBoxItem item)
         {
             if (item.Tag is not NotaItem nota)
@@ -100,11 +104,8 @@ namespace NexoPad._01view.editor_notas
         }
 
         /// <summary>
-        /// Para uso de eventos automáticos por el sistema, el método padre ejecuta o no según el resultado
+        /// Obtiene la nota seleccionada actualmente en la lista o <c>null</c> si no hay selección.
         /// </summary>
-        /// <returns>
-        /// La nota que está seleccionada en la lista o <c>null</c> si no la hay
-        /// </returns>
         private NotaItem? GetNotaSeleccionada()
         {
             return lbxListaNotas.SelectedItem is ListBoxItem { Tag: NotaItem nota }
@@ -113,12 +114,10 @@ namespace NexoPad._01view.editor_notas
         }
 
         /// <summary>
-        /// Para uso en eventos iniciados activamente por el usuario, devuelve true si hay nota en la selección
+        /// Comprueba si hay una nota seleccionada para acciones iniciadas por el usuario y muestra aviso si no existe.
         /// </summary>
-        /// <param name="nota">Objeto <c>out</c> que saca la nota seleccionada o <c>null</c> si no la hay</param>
-        /// <returns>
-        /// <c>true</c> si hay nota seleccionada y <c>false</c> si no existe
-        /// </returns>
+        /// <param name="nota">Nota seleccionada o <c>null</c> si no hay ninguna.</param>
+        /// <returns><c>true</c> si hay nota seleccionada; <c>false</c> en caso contrario.</returns>
         private bool TryConGetNotaSeleccionada(out NotaItem? nota)
         {
             nota = GetNotaSeleccionada();
