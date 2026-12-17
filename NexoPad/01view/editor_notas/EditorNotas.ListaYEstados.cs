@@ -1,4 +1,5 @@
 ﻿using NexoPad._02back;
+using NexoPad._02back.recursos;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -59,7 +60,7 @@ namespace NexoPad._01view.editor_notas
         {
             lbxListaNotas.Items.Clear();
 
-            var notas = gestor.Notas;
+            var notas = gestor.NotasListadas;
             int cantidad = notas.Count();
 
             if (cantidad > 0)

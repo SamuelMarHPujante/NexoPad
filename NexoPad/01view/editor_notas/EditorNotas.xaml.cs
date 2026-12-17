@@ -1,4 +1,5 @@
 ﻿using NexoPad._02back;
+using NexoPad._02back.recursos;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -100,7 +101,7 @@ namespace NexoPad._01view.editor_notas
 
         private void GestionarNotasSinGuardar(bool confirmar)
         {
-            List<NotaItem> sinGuardar = gestor.Notas
+            List<NotaItem> sinGuardar = gestor.NotasListadas
                 .FindAll(n => n.Estado is EstadoNota.SinGuardar or EstadoNota.NuevaSinGuardar)
                 .ToList();
 
