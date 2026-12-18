@@ -28,7 +28,7 @@
 
         <!-- Acciones principales de inicio -->
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Image Height="90" Width="90" Source="/NexoPad_single.jpg" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <Image Height="90" Width="90" Source="recursos/NexoPad_single.jpg" RenderOptions.BitmapScalingMode="HighQuality"/>
             <TextBlock Text="NexoPad" FontSize="34" FontWeight="Bold"
                        Foreground="SteelBlue" HorizontalAlignment="Center" Margin="0,4,0,0"/>
 

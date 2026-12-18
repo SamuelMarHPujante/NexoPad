@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="NexoPad_single.jpg" />
+    <Resource Include="01view\recursos\NexoPad_single.jpg" />
   </ItemGroup>
 
 </Project>
