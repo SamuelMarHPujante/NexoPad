@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:NexoPad._01view.editor_notas"
         mc:Ignorable="d"
         Title="Editor de notas" Height="600" Width="1200"
-        WindowStartupLocation="CenterScreen" Icon="/NexoPad_single.jpg">
+        WindowStartupLocation="CenterScreen" Icon="../recursos/NexoPad_single.jpg">
 
     <Window.Resources>
         <Style x:Key="EstiloIconoBoton" TargetType="Path">

@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:NexoPad._01view"
         mc:Ignorable="d"
         Title="NexoPad" Height="380" Width="520"
-        WindowStartupLocation="CenterScreen" Icon="../NexoPad_single.jpg"
+        WindowStartupLocation="CenterScreen" Icon="recursos/NexoPad_single.jpg"
         Loaded="MainWindow_Loaded" Closing="MainWindow_Closing">
 
     <DockPanel Margin="16">
